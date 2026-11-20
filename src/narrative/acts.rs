@@ -85,7 +85,7 @@ pub enum MapInstruction {
     Place(Character, MapLocation),
     Move(Character, MapPath),
     Loop(Character, MapPath),
-    Read(Vec<DialogueLine>),
+    Read(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,7 +108,6 @@ pub struct MapLocation {
     name: String,
     cords: GridCords2D,
 }
-
 impl MapLocation {
     pub fn new(name: String) -> Self {
         // MapLocation's coordinates are set by another source
@@ -139,7 +138,6 @@ pub struct MapPath {
     name: String,
     map_path: Vec<GridCords2D>,
 }
-
 impl MapPath {
     pub fn new(name: String) -> Self {
         // MapPath's map_path is set by another source
@@ -166,12 +164,16 @@ impl MapPath {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct DialogueLines {
+    pub lines: Vec<DialogueLine>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct DialogueLine {
     speaker_name: String,
     text: String,
     character_image: PathBuf,
 }
-
 impl DialogueLine {
     pub fn new(speaker_name: String, text: String, character_image: PathBuf) -> Self {
         Self {
@@ -199,7 +201,6 @@ pub enum SceneType {
     ImageCutscene,
     MapCutscene,
 }
-
 impl SceneContents {
     pub fn get_image_path(&self) -> &PathBuf {
         if let SceneContents::ImageCutscene(path) = self {
@@ -256,7 +257,6 @@ pub struct Act {
     scene_locations: HashMap<String, usize>,
     scene_connections: Vec<Vec<usize>>,
 }
-
 impl Act {
     pub fn new() -> Self {
         let scenes = Vec::new();
@@ -759,11 +759,11 @@ impl MapCutsceneLoader {
             }
 
             let special_instruction = split_map_instruction[0];
-            let instruction_content = split_map_instruction[1];
+            let instruction_duration = split_map_instruction[1];
 
             match special_instruction {
                 "Wait" => {
-                    let duration = self.str_to_duration(instruction_content);
+                    let duration = self.str_to_duration(instruction_duration);
                     parsed_map_instructions.push_back(MapInstruction::Wait(duration));
                     continue;
                 }
@@ -773,6 +773,10 @@ impl MapCutsceneLoader {
                     //
                     // Options: Enforce no spaces, Bypass the strip to get the component ID,
                     // Rebuild the string <- easiest & least ripples
+                    //
+                    // TODO: Simply rebild string here, the rest needs to move to where
+                    // we're parcing the lines
+                    // This section should just store the name of the dialogue to trigger
                     //
                     // Make helper to rebuild string, look up component by name, and return
                     // all info as a DialogueLine, then extract it below

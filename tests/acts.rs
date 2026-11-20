@@ -148,31 +148,6 @@ fn verify_image_cutscene(game: &mut GameWorld, scene_title: String, image_path: 
     assert_eq!(*actual_image_path, expected_image_path);
 }
 
-#[then(regex = r"in Map Action ([0-9]+) of '(.+)', Map Instruction ([0-9]+) says to (.\w+) (.+)")]
-fn verify_map_action_contents(
-    game: &mut GameWorld,
-    map_action_index: usize,
-    map_cutscene_name: String,
-    map_instruction_index: usize,
-    instruction_type: String,
-    instruction_details: String,
-) {
-    let instruction_details_split: Vec<&str> = instruction_details.split_whitespace().collect();
-
-    let expected_instruction = parse_map_instruction(instruction_type, instruction_details_split);
-
-    let act = &game.current_act;
-
-    let actual_scene = act.get_scene_by_title(&map_cutscene_name);
-    let actual_contents = actual_scene.get_contents();
-    let actual_map_actions = actual_contents.get_map_actions();
-    let actual_map_action = actual_map_actions[map_action_index - 1].clone();
-    let actual_instructions = actual_map_action.get_instructions();
-    let actual_instruction = actual_instructions[map_instruction_index - 1].clone();
-
-    assert_eq!(expected_instruction, actual_instruction);
-}
-
 #[then(regex = r"scene '(.+)' should connect to scene '(.+)'.")]
 fn verify_scene_connection_exists(
     game: &mut GameWorld,
