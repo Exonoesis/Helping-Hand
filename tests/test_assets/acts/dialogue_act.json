@@ -1,5 +1,5 @@
 {
-    "startingElement": "4fd37965-e316-4192-b102-a03eb177a1da",
+    "startingElement": "e418ef08-91bb-4590-a7cf-539eb8cf89d1",
     "boards": {
         "c69f1ab9-37bc-4d23-b9fa-f7d011b2669e": {
             "name": "Testing",
@@ -7,9 +7,7 @@
             "jumpers": [],
             "branches": [],
             "customId": "testing",
-            "elements": [
-                "4fd37965-e316-4192-b102-a03eb177a1da"
-            ],
+            "elements": [],
             "connections": []
         },
         "2ad15ff6-f2ba-4f1d-9d9d-68938c683d7e": {
@@ -21,18 +19,7 @@
         }
     },
     "notes": {},
-    "elements": {
-        "4fd37965-e316-4192-b102-a03eb177a1da": {
-            "theme": "default",
-            "outputs": [],
-            "components": [
-                "3fcab303-4ce4-4886-adb5-8039d5a023ee",
-                "fa692c77-8520-4584-b716-b4a9f9ce0103"
-            ],
-            "content": "<p><span class=\"mention-component mention\" data-id=\"9ebcc176-8210-45ed-9f72-3e2e4aecb6e6\" data-label=\"Breeding Center\" data-type=\"component\">Breeding Center<\/span> <\/p><p>[Read <span class=\"mention-component mention\" data-id=\"fa692c77-8520-4584-b716-b4a9f9ce0103\" data-label=\"Dialogue Test\" data-type=\"component\">Dialogue Test<\/span>]<\/p>",
-            "title": "<p>Map Cutscene 1<\/p>"
-        }
-    },
+    "elements": {},
     "connections": {},
     "jumpers": {},
     "assets": {
@@ -172,8 +159,7 @@
             "attributes": [
                 "56a2870b-965d-44d9-b9dd-6939445b0aa7",
                 "ebec11c0-481b-4baf-8437-a0d6e9e4ec0c",
-                "c285ffb4-f751-4eb5-9926-f2219948b8fc",
-                "1d2e0a58-2ba2-4c1c-a628-20a21faf865a"
+                "c285ffb4-f751-4eb5-9926-f2219948b8fc"
             ],
             "name": "Iye"
         },
@@ -216,8 +202,7 @@
             "attributes": [
                 "83dd9d56-f8b5-466a-8d66-6e12984afd57",
                 "c7bb2219-123f-459a-8c20-2afc687fcbce",
-                "575f4762-f448-4aee-af1e-f7c2850ee017",
-                "ff760899-d8c5-43ed-968e-4450226c4401"
+                "575f4762-f448-4aee-af1e-f7c2850ee017"
             ],
             "name": "Jay"
         },
@@ -291,10 +276,10 @@
         },
         "77cd3701-66d4-4e07-9f76-4d71b3cf5b01": {
             "children": [
+                "95f899a6-0abc-4c15-8862-c0a97c4469dd",
+                "eccda1cf-8679-400f-a1fe-8b2b3e552cdb",
                 "674fe4a4-506e-43c8-9692-d9e94db86ad3",
-                "0fd9bec6-219e-4efb-996e-636d0d754c3b",
-                "0c850ecd-835f-45ec-902e-ac4ad1ad0256",
-                "31929ecc-d743-4439-9707-44b8269cb87e"
+                "0fd9bec6-219e-4efb-996e-636d0d754c3b"
             ],
             "name": "Characters"
         },
@@ -364,19 +349,67 @@
                 "cfaf19f4-5fc9-4f09-8d88-66529c39d151"
             ],
             "name": "Dialogue Test"
+        },
+        "eccda1cf-8679-400f-a1fe-8b2b3e552cdb": {
+            "children": [
+                "de4ff168-fed3-4b1e-94f9-faea9bd9000e",
+                "31929ecc-d743-4439-9707-44b8269cb87e"
+            ],
+            "name": "Jay"
+        },
+        "de4ff168-fed3-4b1e-94f9-faea9bd9000e": {
+            "children": [
+                "d81ddd12-8ecf-4e79-bccf-2dba5ad20a9a"
+            ],
+            "name": "Images"
+        },
+        "d81ddd12-8ecf-4e79-bccf-2dba5ad20a9a": {
+            "customId": "untitled_component_1",
+            "attributes": [],
+            "assets": {
+                "cover": {
+                    "id": "da4a29f7-9a95-4658-a053-578f9eaf2494",
+                    "type": "image"
+                }
+            },
+            "name": "Jay Neutral"
+        },
+        "95f899a6-0abc-4c15-8862-c0a97c4469dd": {
+            "children": [
+                "6e5b1216-e61d-4690-b1f4-3fcb5b1c2dac",
+                "0c850ecd-835f-45ec-902e-ac4ad1ad0256"
+            ],
+            "name": "Iye"
+        },
+        "6e5b1216-e61d-4690-b1f4-3fcb5b1c2dac": {
+            "children": [
+                "fe71c285-ff5c-4f44-8190-94e5475c3ab0"
+            ],
+            "name": "Images"
+        },
+        "fe71c285-ff5c-4f44-8190-94e5475c3ab0": {
+            "customId": "untitled_component_2",
+            "attributes": [],
+            "assets": {
+                "cover": {
+                    "id": "5aa8e622-cf6a-476c-b658-75f7d3a6cbdc",
+                    "type": "image"
+                }
+            },
+            "name": "Iye Neutral"
         }
     },
     "attributes": {
-        "1d2e0a58-2ba2-4c1c-a628-20a21faf865a": {
+        "ebec11c0-481b-4baf-8437-a0d6e9e4ec0c": {
             "cId": "0c850ecd-835f-45ec-902e-ac4ad1ad0256",
-            "name": "Dialogue Images",
+            "name": "Parents",
             "cType": "components",
             "value": {
-                "data": [
-                    "da4a29f7-9a95-4658-a053-578f9eaf2494"
-                ],
-                "type": "asset-list"
-            }
+                "data": "Flareon (mother), Lopunny (father)",
+                "type": "string",
+                "plain": true
+            },
+            "customId": "parents"
         },
         "390a5224-1468-4293-a94f-abfbd7520612": {
             "cId": "bbc6d2e4-bccf-4a36-aede-758cdf5261d3",
@@ -504,6 +537,24 @@
             },
             "customId": "file_name"
         },
+        "b248a224-4f28-42b9-a28a-9fa32221bda8": {
+            "cId": "1775d40c-7d2d-427c-9f11-2220fb26b810",
+            "name": "Text",
+            "cType": "components",
+            "value": {
+                "data": "<p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] This is so frustrating! Why does she keep bringing them here?!<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] I don't know, they should just leave us alone. We don't want to be fish or anything else!<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] Yeah, we're great just the way we are! We're not going to change for any dumb human!<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] Never, promise?<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] Of course! Promise!<\/p>",
+                "type": "string"
+            }
+        },
+        "b80f5d08-7f65-4324-8bcb-f2ba1fdba92b": {
+            "cId": "e8a43519-dd88-482e-8ed1-1db1e8fd764c",
+            "name": "Text",
+            "cType": "components",
+            "value": {
+                "data": "<p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] Hey, they kick you out of tag again?<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] No, I left! They won't listen to me about the humans.<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] Maybe it's because they're just trying to have fun?<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] How can they run around having fun when at any moment a human could come in here and take one of us away?!<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] Would you rather they hide and be scared all the time? Let them have fun Jay, they don't want to think about where the humans take us or what happens after that.<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] You don't understand! Dee came back yesterday, I saw her and that human that took her away up in the front! She didn't have fur anymore, her skin was all blue and she had fins, like a fish. She's a fish, Iye! The humans turned her into a fish!<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] Whoa\u2026 That's freaky\u2026<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] Yeah, and you know what Em said when I told them all what I saw?! \u201cCool!\u201d Can you believe it?!<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] I don't want some human to grab me and turn me into a fish\u2026 But what can we do about it? We can't stop them, can we?<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] I... I don't know...<\/p><p>[<span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span>] We need to come up with a plan, even if it's just us, okay? Say, let's play a quick card game, that always helps me calm down and think.<\/p><p>[<span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span>] Hmmm, okay. I guess it can't hurt.<\/p>",
+                "type": "string"
+            }
+        },
         "bab5956c-a486-4571-be5f-c885cef3e798": {
             "cId": "137a510f-814f-4c7b-9273-931129354b91",
             "name": "File Name",
@@ -535,6 +586,15 @@
             },
             "customId": "parents"
         },
+        "cfaf19f4-5fc9-4f09-8d88-66529c39d151": {
+            "cId": "fa692c77-8520-4584-b716-b4a9f9ce0103",
+            "name": "Text",
+            "cType": "components",
+            "value": {
+                "data": "<p>[<span class=\"mention-component mention\" data-id=\"d81ddd12-8ecf-4e79-bccf-2dba5ad20a9a\" data-label=\"Jay Neutral\" data-type=\"component\">Jay Neutral<\/span>] This is testing text.<\/p><p>[<span class=\"mention-component mention\" data-id=\"fe71c285-ff5c-4f44-8190-94e5475c3ab0\" data-label=\"Iye Neutral\" data-type=\"component\">Iye Neutral<\/span>] This one is really long and probably goes off the screen if we don't have text wrapping or formatting or anything like that. Also it will take some time to print out once we're going one character at a time. Characters as in letters in a word though, not characters like us!<\/p><p>[<span class=\"mention-component mention\" data-id=\"d81ddd12-8ecf-4e79-bccf-2dba5ad20a9a\" data-label=\"Jay Neutral\" data-type=\"component\">Jay Neutral<\/span>] Wow, you said a lot!<\/p>",
+                "type": "string"
+            }
+        },
         "d58997ef-fd67-4f7d-99e9-083e06a99f95": {
             "cId": "687bdb59-c0f9-4aae-8363-287b0bbae43e",
             "name": "File Name",
@@ -545,55 +605,6 @@
                 "plain": true
             },
             "customId": "file_name"
-        },
-        "ebec11c0-481b-4baf-8437-a0d6e9e4ec0c": {
-            "cId": "0c850ecd-835f-45ec-902e-ac4ad1ad0256",
-            "name": "Parents",
-            "cType": "components",
-            "value": {
-                "data": "Flareon (mother), Lopunny (father)",
-                "type": "string",
-                "plain": true
-            },
-            "customId": "parents"
-        },
-        "ff760899-d8c5-43ed-968e-4450226c4401": {
-            "cId": "31929ecc-d743-4439-9707-44b8269cb87e",
-            "name": "Dialogue Images",
-            "cType": "components",
-            "value": {
-                "data": [
-                    "5aa8e622-cf6a-476c-b658-75f7d3a6cbdc"
-                ],
-                "type": "asset-list"
-            }
-        },
-        "cfaf19f4-5fc9-4f09-8d88-66529c39d151": {
-            "name": "Text",
-            "value": {
-                "data": "<p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : This is testing text.<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : This one is really long and probably goes off the screen if we don't have text wrapping or formatting or anything like that. Also it will take some time to print out once we're going one character at a time. Characters as in letters in a word though, not characters like us!<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : Wow, you said a lot!<\/p>",
-                "type": "string"
-            },
-            "cType": "components",
-            "cId": "fa692c77-8520-4584-b716-b4a9f9ce0103"
-        },
-        "b80f5d08-7f65-4324-8bcb-f2ba1fdba92b": {
-            "name": "Text",
-            "value": {
-                "data": "<p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : Hey, they kick you out of tag again?<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : No, I left! They won't listen to me about the humans.<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : Maybe it's because they're just trying to have fun?<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : How can they run around having fun when at any moment a human could come in here and take one of us away?!<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : Would you rather they hide and be scared all the time? Let them have fun Jay, they don't want to think about where the humans take us or what happens after that.<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : You don't understand! Dee came back yesterday, I saw her and that human that took her away up in the front! She didn't have fur anymore, her skin was all blue and she had fins, like a fish. She's a fish, Iye! The humans turned her into a fish!<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : Whoa\u2026 That's freaky\u2026<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : Yeah, and you know what Em said when I told them all what I saw?! \u201cCool!\u201d Can you believe it?!<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : I don't want some human to grab me and turn me into a fish\u2026 But what can we do about it? We can't stop them, can we?<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : I... I don't know...<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : We need to come up with a plan, even if it's just us, okay? Say, let's play a quick card game, that always helps me calm down and think.<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : Hmmm, okay. I guess it can't hurt.<\/p>",
-                "type": "string"
-            },
-            "cType": "components",
-            "cId": "e8a43519-dd88-482e-8ed1-1db1e8fd764c"
-        },
-        "b248a224-4f28-42b9-a28a-9fa32221bda8": {
-            "name": "Text",
-            "value": {
-                "data": "<p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : This is so frustrating! Why does she keep bringing them here?!<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : I don't know, they should just leave us alone. We don't want to be fish or anything else!<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : Yeah, we're great just the way we are! We're not going to change for any dumb human!<\/p><p><span class=\"mention-component mention\" data-id=\"0c850ecd-835f-45ec-902e-ac4ad1ad0256\" data-label=\"Iye\" data-type=\"component\">Iye<\/span> : Never, promise?<\/p><p><span class=\"mention-component mention\" data-id=\"31929ecc-d743-4439-9707-44b8269cb87e\" data-label=\"Jay\" data-type=\"component\">Jay<\/span> : Of course! Promise!<\/p>",
-                "type": "string"
-            },
-            "cType": "components",
-            "cId": "1775d40c-7d2d-427c-9f11-2220fb26b810"
         }
     },
     "exportVersion": 1,

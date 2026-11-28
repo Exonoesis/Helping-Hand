@@ -164,17 +164,23 @@ impl MapPath {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DialogueLines {
-    pub lines: Vec<DialogueLine>,
+pub struct Dialogue {
+    pub lines: Vec<Line>,
+}
+
+impl Dialogue {
+    pub fn new() -> Self {
+        Self { lines: Vec::new() }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DialogueLine {
+pub struct Line {
     speaker_name: String,
     text: String,
     character_image: PathBuf,
 }
-impl DialogueLine {
+impl Line {
     pub fn new(speaker_name: String, text: String, character_image: PathBuf) -> Self {
         Self {
             speaker_name,
@@ -771,13 +777,14 @@ impl MapCutsceneLoader {
                     // Current issue: [0] is Read, [1] is Dialogue, [2] is Test
                     // because we're split on whitespace
                     //
-                    // Options: Enforce no spaces, Bypass the strip to get the component ID,
+                    // Options:
+                    // Enforce no spaces, Bypass the strip to get the component ID
                     // Rebuild the string <- easiest & least ripples
-                    //
+
                     // TODO: Simply rebild string here, the rest needs to move to where
                     // we're parcing the lines
                     // This section should just store the name of the dialogue to trigger
-                    //
+
                     // Make helper to rebuild string, look up component by name, and return
                     // all info as a DialogueLine, then extract it below
                     //
@@ -1052,6 +1059,103 @@ impl MapCutsceneLoader {
         }
         final_path
     }
+}
+
+pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Dialogue> {
+    let loaded_json = load_json_file(json_file);
+
+    // Go to components and search for component with dialogue_name
+    // From this component we get the attributes value/id which is the text's id
+    let components = loaded_json
+        .get("components")
+        .and_then(|found_components| found_components.as_object())?;
+    let mut text_id = None;
+    for (_, component) in components {
+        if component.get("name").and_then(|name| name.as_str()) == Some(&dialogue_name) {
+            if let Some(attribute) = component.get("attributes").and_then(|a| a.as_array()) {
+                if let Some(first_attribute) = attribute.first() {
+                    if let Some(attribute_id) = first_attribute.as_str() {
+                        text_id = Some(attribute_id.to_string());
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    let text_id = match text_id {
+        Some(id) => id,
+        None => return None,
+    };
+
+    // Under the attributes list we use this id to find our dialogue and extract its data as a single chunk
+    let dialogue_raw = loaded_json
+        .get("attributes")?
+        .get(&text_id)?
+        .get("value")?
+        .get("data")?
+        .as_str()?;
+
+    // We strip <p> and </p> tags
+    let dialogue_stripped = dialogue_raw.replace("<p>", "").replace("</p>", "");
+
+    // We then take this data and split it on [ to get our indivual lines (first spot will be empty, trim that)
+    let mut dialogue = Dialogue::new();
+    for part in dialogue_stripped.split('[').skip(1) {
+        let line_str = part.trim().to_string();
+        if line_str.is_empty() {
+            continue;
+        }
+
+        if let Some(line) = parse_dialogue_line(line_str, &loaded_json) {
+            dialogue.lines.push(line);
+        }
+    }
+
+    Some(dialogue)
+}
+
+fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
+    // Split on ]
+    let parts: Vec<&str> = line.split(']').collect();
+    if parts.len() < 2 {
+        return None;
+    }
+
+    // The second half is our text, nice and clean already, store this as-is
+    // The first half needs further processing
+    let text = parts[1].trim().to_string();
+    let first_part = parts[0];
+
+    // Extract data-label, the first word of this is our speaker name (we're enforcing this)
+    let label_regex = Regex::new(r#"data-label="([^"]*)"#).ok()?;
+    let data_label = label_regex.captures(first_part)?.get(1)?.as_str();
+    let speaker_name = data_label.split_whitespace().next()?.to_string();
+
+    // Find component with full data-label
+    let components = json.get("components")?.as_object()?;
+    let mut component_id = None;
+    for (id, component) in components {
+        if component.get("name").and_then(|n| n.as_str()) == Some(&data_label) {
+            component_id = Some(id.clone());
+            break;
+        }
+    }
+
+    let component_id = component_id?;
+    let component = components.get(&component_id)?;
+
+    // Dig into this component; assets->cover->id
+    let image_id = component.get("assets")?.get("cover")?.get("id")?.as_str()?;
+
+    // In assets find asset with this id and extract name, this is our image file name
+    let image_file_name = json.get("assets")?.get(image_id)?.get("name")?.as_str()?;
+
+    Some(Line::new(
+        speaker_name,
+        text,
+        PathBuf::from(image_file_name.to_string()),
+    ))
 }
 
 /// Modified version of from_reader example of serde_json
