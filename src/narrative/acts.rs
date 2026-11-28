@@ -169,8 +169,8 @@ pub struct Dialogue {
 }
 
 impl Dialogue {
-    pub fn new() -> Self {
-        Self { lines: Vec::new() }
+    pub fn new(lines: Vec<Line>) -> Self {
+        Self { lines }
     }
 }
 
@@ -1064,55 +1064,63 @@ impl MapCutsceneLoader {
 pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Dialogue> {
     let loaded_json = load_json_file(json_file);
 
-    // Go to components and search for component with dialogue_name
-    // From this component we get the attributes value/id which is the text's id
-    let components = loaded_json
-        .get("components")
-        .and_then(|found_components| found_components.as_object())?;
-    let mut text_id = None;
-    for (_, component) in components {
-        if component.get("name").and_then(|name| name.as_str()) == Some(&dialogue_name) {
-            if let Some(attribute) = component.get("attributes").and_then(|a| a.as_array()) {
-                if let Some(first_attribute) = attribute.first() {
-                    if let Some(attribute_id) = first_attribute.as_str() {
-                        text_id = Some(attribute_id.to_string());
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    let text_id = match text_id {
-        Some(id) => id,
-        None => return None,
+    let Some(dialogue_raw) = get_raw_dialogue(&loaded_json, dialogue_name) else {
+        return None;
     };
 
-    // Under the attributes list we use this id to find our dialogue and extract its data as a single chunk
-    let dialogue_raw = loaded_json
+    let cleaned_dialogue = clean_dialogue(dialogue_raw);
+
+    let mut lines = Vec::new();
+    for line in cleaned_dialogue {
+        lines.push(parse_dialogue_line(line.to_string(), &loaded_json)?);
+    }
+
+    Some(Dialogue::new(lines))
+}
+
+fn get_raw_dialogue(json: &Value, dialogue_name: String) -> Option<&str> {
+    let text_id = json
+        .get("components")
+        .and_then(|components| components.as_object())
+        .and_then(|components| {
+            components
+                .iter()
+                .find_map(|(_, component)| dialog_text_id_from_component(component, &dialogue_name))
+        })?;
+
+    let dialogue_raw = json
         .get("attributes")?
         .get(&text_id)?
         .get("value")?
         .get("data")?
         .as_str()?;
 
-    // We strip <p> and </p> tags
-    let dialogue_stripped = dialogue_raw.replace("<p>", "").replace("</p>", "");
+    Some(dialogue_raw)
+}
 
-    // We then take this data and split it on [ to get our indivual lines (first spot will be empty, trim that)
-    let mut dialogue = Dialogue::new();
-    for part in dialogue_stripped.split('[').skip(1) {
-        let line_str = part.trim().to_string();
-        if line_str.is_empty() {
-            continue;
-        }
-
-        if let Some(line) = parse_dialogue_line(line_str, &loaded_json) {
-            dialogue.lines.push(line);
-        }
+fn dialog_text_id_from_component(component: &Value, dialogue_name: &str) -> Option<String> {
+    if component.get("name").and_then(Value::as_str) != Some(dialogue_name) {
+        return None;
     }
 
-    Some(dialogue)
+    Some(
+        component
+            .get("attributes")?
+            .as_array()?
+            .first()?
+            .as_str()?
+            .to_string(),
+    )
+}
+
+fn clean_dialogue(dialogue_raw: &str) -> Vec<String> {
+    let dialogue_stripped = dialogue_raw.replace("<p>", "").replace("</p>", "");
+    let dialogue_final: Vec<String> = dialogue_stripped
+        .split('[')
+        .skip(1)
+        .map(|s| s.trim().to_string())
+        .collect();
+    dialogue_final
 }
 
 fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
@@ -1150,6 +1158,11 @@ fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
 
     // In assets find asset with this id and extract name, this is our image file name
     let image_file_name = json.get("assets")?.get(image_id)?.get("name")?.as_str()?;
+
+    // Get text <- this is free, no helper needed
+
+    // Get speaker_name
+    // Get image_file_name
 
     Some(Line::new(
         speaker_name,

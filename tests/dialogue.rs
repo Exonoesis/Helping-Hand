@@ -6,13 +6,13 @@ use std::path::PathBuf;
 #[world(init = Self::new)]
 struct GameWorld {
     pub arcweave_file: PathBuf,
-    pub loaded_dialogue: Dialogue,
+    pub loaded_dialogue: Option<Dialogue>,
 }
 
 impl GameWorld {
     pub fn new() -> Self {
         let arcweave_file = PathBuf::new();
-        let loaded_dialogue = Dialogue::new();
+        let loaded_dialogue = None;
 
         Self {
             arcweave_file,
@@ -53,12 +53,13 @@ fn given_some_arcweave_file_name(game: &mut GameWorld, file_name: String) {
 
 #[when(regex = r"we extract the dialogue called '(.+)',")]
 fn extract_dialogue_by_name(game: &mut GameWorld, dialogue_name: String) {
-    game.loaded_dialogue = parse_dialogue(game.arcweave_file.clone(), dialogue_name).unwrap();
+    game.loaded_dialogue = Some(parse_dialogue(game.arcweave_file.clone(), dialogue_name).unwrap());
 }
 
 #[then(regex = r"the dialogue has ([0-9]+) lines of text.")]
 fn verify_dialogue_line_num(game: &mut GameWorld, expected_line_num: usize) {
-    let actual_line_num = game.loaded_dialogue.lines.len();
+    let loaded_dialogue = game.loaded_dialogue.clone().unwrap();
+    let actual_line_num = loaded_dialogue.lines.len();
     assert_eq!(expected_line_num, actual_line_num);
 }
 
@@ -69,7 +70,8 @@ fn verify_dialogue_line_contents(
     expected_speaker_name: String,
     expected_text: String,
 ) {
-    let line = game.loaded_dialogue.lines[line_num - 1].clone();
+    let loaded_dialogue = game.loaded_dialogue.clone().unwrap();
+    let line = loaded_dialogue.lines[line_num - 1].clone();
     let actual_speaker_name = line.get_speaker_name();
     let actual_text = line.get_text();
 
@@ -79,7 +81,8 @@ fn verify_dialogue_line_contents(
 
 #[then(regex = r"line ([0-9]+) has character image '(.+)'")]
 fn verify_character_image(game: &mut GameWorld, line_num: usize, expected_image_file_name: String) {
-    let line = game.loaded_dialogue.lines[line_num - 1].clone();
+    let loaded_dialogue = game.loaded_dialogue.clone().unwrap();
+    let line = loaded_dialogue.lines[line_num - 1].clone();
     let actual_image_file_name = line.get_character_image();
 
     assert_eq!(expected_image_file_name, *actual_image_file_name);
