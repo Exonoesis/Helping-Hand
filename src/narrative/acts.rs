@@ -1124,27 +1124,49 @@ fn clean_dialogue(dialogue_raw: &str) -> Vec<String> {
 }
 
 fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
-    // Split on ]
+    let parts = split_dialogue_line(&line)?;
+
+    let text = parts[1].trim().to_string();
+
+    let cleaned_label = clean_label(parts[0])?;
+
+    let speaker_name = get_speaker_name(cleaned_label)?;
+    let character_image = get_character_image(json, cleaned_label)?;
+
+    Some(Line::new(
+        speaker_name,
+        text,
+        PathBuf::from(character_image),
+    ))
+}
+
+fn split_dialogue_line(line: &String) -> Option<Vec<&str>> {
     let parts: Vec<&str> = line.split(']').collect();
     if parts.len() < 2 {
         return None;
     }
 
-    // The second half is our text, nice and clean already, store this as-is
-    // The first half needs further processing
-    let text = parts[1].trim().to_string();
-    let first_part = parts[0];
+    Some(parts)
+}
 
-    // Extract data-label, the first word of this is our speaker name (we're enforcing this)
+fn get_speaker_name(cleaned_label: &str) -> Option<String> {
+    let speaker_name = cleaned_label.split_whitespace().next()?.to_string();
+
+    Some(speaker_name)
+}
+
+fn clean_label(character_label: &str) -> Option<&str> {
     let label_regex = Regex::new(r#"data-label="([^"]*)"#).ok()?;
-    let data_label = label_regex.captures(first_part)?.get(1)?.as_str();
-    let speaker_name = data_label.split_whitespace().next()?.to_string();
+    let label = label_regex.captures(character_label)?.get(1)?.as_str();
 
-    // Find component with full data-label
+    Some(label)
+}
+
+fn get_character_image(json: &Value, label: &str) -> Option<String> {
     let components = json.get("components")?.as_object()?;
     let mut component_id = None;
     for (id, component) in components {
-        if component.get("name").and_then(|n| n.as_str()) == Some(&data_label) {
+        if component.get("name").and_then(|n| n.as_str()) == Some(&label) {
             component_id = Some(id.clone());
             break;
         }
@@ -1153,22 +1175,10 @@ fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
     let component_id = component_id?;
     let component = components.get(&component_id)?;
 
-    // Dig into this component; assets->cover->id
     let image_id = component.get("assets")?.get("cover")?.get("id")?.as_str()?;
-
-    // In assets find asset with this id and extract name, this is our image file name
     let image_file_name = json.get("assets")?.get(image_id)?.get("name")?.as_str()?;
 
-    // Get text <- this is free, no helper needed
-
-    // Get speaker_name
-    // Get image_file_name
-
-    Some(Line::new(
-        speaker_name,
-        text,
-        PathBuf::from(image_file_name.to_string()),
-    ))
+    Some(image_file_name.to_string())
 }
 
 /// Modified version of from_reader example of serde_json
