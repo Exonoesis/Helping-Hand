@@ -164,45 +164,6 @@ impl MapPath {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Dialogue {
-    pub lines: Vec<Line>,
-}
-
-impl Dialogue {
-    pub fn new(lines: Vec<Line>) -> Self {
-        Self { lines }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Line {
-    speaker_name: String,
-    text: String,
-    character_image: PathBuf,
-}
-impl Line {
-    pub fn new(speaker_name: String, text: String, character_image: PathBuf) -> Self {
-        Self {
-            speaker_name,
-            text,
-            character_image,
-        }
-    }
-
-    pub fn get_speaker_name(&self) -> &String {
-        &self.speaker_name
-    }
-
-    pub fn get_text(&self) -> &String {
-        &self.text
-    }
-
-    pub fn get_character_image(&self) -> &PathBuf {
-        &self.character_image
-    }
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub enum SceneType {
     ImageCutscene,
     MapCutscene,
@@ -1046,6 +1007,45 @@ impl MapCutsceneLoader {
             }
         }
         final_path
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Dialogue {
+    pub lines: Vec<Line>,
+}
+
+impl Dialogue {
+    pub fn new(lines: Vec<Line>) -> Self {
+        Self { lines }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Line {
+    speaker_name: String,
+    text: String,
+    character_image: PathBuf,
+}
+impl Line {
+    pub fn new(speaker_name: String, text: String, character_image: PathBuf) -> Self {
+        Self {
+            speaker_name,
+            text,
+            character_image,
+        }
+    }
+
+    pub fn get_speaker_name(&self) -> &String {
+        &self.speaker_name
+    }
+
+    pub fn get_text(&self) -> &String {
+        &self.text
+    }
+
+    pub fn get_character_image(&self) -> &PathBuf {
+        &self.character_image
     }
 }
 
