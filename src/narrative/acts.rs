@@ -649,10 +649,6 @@ impl MapCutsceneLoader {
 
         let map_path_name = get_string_from_json_value(map_path_value);
 
-        // Need to prefix folder path
-        //let folder_path = PathBuf::from("assets/map/");
-        //let full_path = folder_path.join(map_path_name);
-
         let full_path = self.maps_folder.join(map_path_name);
 
         PathBuf::from(full_path)
@@ -774,24 +770,16 @@ impl MapCutsceneLoader {
                     continue;
                 }
                 "Read" => {
-                    // Current issue: [0] is Read, [1] is Dialogue, [2] is Test
-                    // because we're split on whitespace
-                    //
-                    // Options:
-                    // Enforce no spaces, Bypass the strip to get the component ID
-                    // Rebuild the string <- easiest & least ripples
+                    // Current string: [0] is Read, [1] is Dialogue, [2] is Test
 
-                    // TODO: Simply rebild string here, the rest needs to move to where
-                    // we're parcing the lines
-                    // This section should just store the name of the dialogue to trigger
+                    // TODO: Rebild string
 
-                    // Make helper to rebuild string, look up component by name, and return
+                    // Make helper to rebuild string, look up dialogue by name, and return
                     // all info as a DialogueLine, then extract it below
-                    //
+
                     // Get speaker name
                     // Get text
                     // Get character image
-                    // Push all into the map instructions and continue
                 }
                 _ => panic!(
                     "parse_map_instructions: Unrecognized instruction found: {}",
@@ -1072,7 +1060,7 @@ pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Dialo
 
     let mut lines = Vec::new();
     for line in cleaned_dialogue {
-        lines.push(parse_dialogue_line(line.to_string(), &loaded_json)?);
+        lines.push(parse_dialogue_line(&line, &loaded_json)?);
     }
 
     Some(Dialogue::new(lines))
@@ -1123,7 +1111,7 @@ fn clean_dialogue(dialogue_raw: &str) -> Vec<String> {
     dialogue_final
 }
 
-fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
+fn parse_dialogue_line(line: &str, json: &Value) -> Option<Line> {
     let parts = split_dialogue_line(&line)?;
 
     let text = parts[1].trim().to_string();
@@ -1140,7 +1128,7 @@ fn parse_dialogue_line(line: String, json: &Value) -> Option<Line> {
     ))
 }
 
-fn split_dialogue_line(line: &String) -> Option<Vec<&str>> {
+fn split_dialogue_line(line: &str) -> Option<Vec<&str>> {
     let parts: Vec<&str> = line.split(']').collect();
     if parts.len() < 2 {
         return None;
