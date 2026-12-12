@@ -3,10 +3,8 @@ use crate::{
     map::{
         flip_y_axis, npc::NPC, player::*, GridCords2D, GridCords3D, GridDimensions, PxDimensions,
     },
-    narrative::{
-        act_loading::MapCutsceneDirector,
-        acts::{MapInstruction, MapPath},
-    },
+    narrative::act_loading::MapCutsceneDirector,
+    scenes::map_cutscenes::{MapInstruction, MapPath},
 };
 
 use bevy::{

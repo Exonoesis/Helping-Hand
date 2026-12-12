@@ -1,8 +1,9 @@
 use crate::map::interactions::map_changing::ChangeLevel;
 use crate::map::npc::NPC;
 use crate::map::player::Player;
-use crate::narrative::acts::{Act, MapAction, SceneContents, SceneType};
+use crate::narrative::acts::{Act, MapAction};
 use crate::plugins::acts::{FadeDuration, MapsFolderPath};
+use crate::scenes::{SceneContents, SceneType};
 use crate::ui::menus::ImageNodeBundle;
 use crate::AppState;
 use bevy::asset::UntypedAssetId;

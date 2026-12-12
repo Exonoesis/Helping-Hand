@@ -1,6 +1,6 @@
 use cucumber::{given, then, when, World};
-use helping_hand::narrative::acts::*;
-use std::{path::PathBuf, time::Duration};
+use helping_hand::{narrative::acts::*, scenes::SceneType};
+use std::path::PathBuf;
 
 #[derive(Debug, World)]
 #[world(init = Self::new)]
@@ -36,50 +36,6 @@ fn get_act_file_location(act_file_name: String) -> PathBuf {
     act_file_path.push(act_file_name);
 
     act_file_path
-}
-
-fn parse_map_instruction(
-    instruction_type: String,
-    instruction_details_split: Vec<&str>,
-) -> MapInstruction {
-    match instruction_type.as_str() {
-        "place" => {
-            let character = Character::new(instruction_details_split[0].to_string());
-            let location = MapLocation::new(
-                instruction_details_split[instruction_details_split.len() - 2].to_string(),
-            );
-            return MapInstruction::Place(character, location);
-        }
-        "loop" => {
-            let character = Character::new(instruction_details_split[0].to_string());
-            let path = MapPath::new(
-                instruction_details_split[instruction_details_split.len() - 2].to_string(),
-            );
-            return MapInstruction::Loop(character, path);
-        }
-        "wait" => {
-            let duration_str: u64 = instruction_details_split[instruction_details_split.len() - 2]
-                .parse()
-                .expect(
-                    "verify_map_action_contents: Unable to convert instruction duration to number.",
-                );
-            let duration = Duration::from_secs(duration_str);
-            return MapInstruction::Wait(duration);
-        }
-        "move" => {
-            let character = Character::new(instruction_details_split[0].to_string());
-            let path = MapPath::new(
-                instruction_details_split[instruction_details_split.len() - 2].to_string(),
-            );
-            return MapInstruction::Move(character, path);
-        }
-        _ => {
-            panic!(
-                "verify_map_action_contents: Unrecognized instruction found: {}",
-                instruction_type
-            )
-        }
-    }
 }
 
 #[given(regex = r"an act file called (.+\.json),")]

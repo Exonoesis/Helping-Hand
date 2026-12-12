@@ -10,6 +10,8 @@ use helping_hand::narrative::act_loading::*;
 use helping_hand::narrative::acts::*;
 use helping_hand::plugins::acts::CoreActsPlugin;
 use helping_hand::plugins::levels::CoreLevelsPlugin;
+use helping_hand::scenes::map_cutscenes::MapInstruction;
+use helping_hand::scenes::*;
 use helping_hand::AppState;
 use std::path::PathBuf;
 use std::time::Duration;

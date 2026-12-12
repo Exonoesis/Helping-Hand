@@ -5,10 +5,7 @@ use crate::mock_game::Game;
 use cucumber::{given, then, when, World};
 
 use helping_hand::{
-    map::{
-        interactions::map_changing::LoadLevel, movement::grid_based_movement::*, player::Player,
-        GridCords3D,
-    },
+    map::{interactions::map_changing::LoadLevel, movement::grid_based_movement::*, GridCords3D},
     plugins::levels::CoreLevelsPlugin,
 };
 
