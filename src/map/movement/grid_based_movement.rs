@@ -3,7 +3,7 @@ use crate::{
     map::{
         flip_y_axis, npc::NPC, player::*, GridCords2D, GridCords3D, GridDimensions, PxDimensions,
     },
-    narrative::act_loading::MapCutsceneDirector,
+    narrative::{act_loading::MapCutsceneDirector, acts::Instruction},
     scenes::map_cutscenes::{MapInstruction, MapPath},
 };
 
@@ -842,61 +842,63 @@ fn apply_instructions(
 
     while let Some(instruction) = instructions.pop_front() {
         match instruction {
-            MapInstruction::Wait(duration) => {
-                director.start_wait(duration);
-            }
-            MapInstruction::Place(ref character, ref map_location) => {
-                let found_npc = npcs
-                    .iter_mut()
-                    .find(|npc| npc.npc.get_name() == character.get_name());
-
-                if found_npc.is_none() {
-                    instructions.push_front(instruction);
-                    director.add_batch(action_batch);
-                    return;
+            Instruction::Map(map_instruction) => match map_instruction {
+                MapInstruction::Wait(duration) => {
+                    director.start_wait(duration);
                 }
+                MapInstruction::Place(ref character, ref map_location) => {
+                    let found_npc = npcs
+                        .iter_mut()
+                        .find(|npc| npc.npc.get_name() == character.get_name());
 
-                let mut desired_npc = found_npc.unwrap();
-                place_npc(
-                    &mut desired_npc,
-                    map_location.get_cords(),
-                    tile_measurements,
-                );
-            }
-            MapInstruction::Move(ref character, ref map_path) => {
-                let found_npc = npcs
-                    .iter_mut()
-                    .find(|npc| npc.npc.get_name() == character.get_name());
+                    if found_npc.is_none() {
+                        let retry_instruction = Instruction::new_map_instruction(map_instruction);
+                        instructions.push_front(retry_instruction);
+                        director.add_batch(action_batch);
+                        return;
+                    }
 
-                if found_npc.is_none() {
-                    instructions.push_front(instruction);
-                    director.add_batch(action_batch);
-                    return;
+                    let mut desired_npc = found_npc.unwrap();
+                    place_npc(
+                        &mut desired_npc,
+                        map_location.get_cords(),
+                        tile_measurements,
+                    );
                 }
+                MapInstruction::Move(ref character, ref map_path) => {
+                    let found_npc = npcs
+                        .iter_mut()
+                        .find(|npc| npc.npc.get_name() == character.get_name());
 
-                let mut desired_npc = found_npc.unwrap();
-                let map_location = map_path.get_path()[0];
-                place_npc(&mut desired_npc, &map_location, tile_measurements);
+                    if found_npc.is_none() {
+                        let retry_instruction = Instruction::new_map_instruction(map_instruction);
+                        instructions.push_front(retry_instruction);
+                        director.add_batch(action_batch);
+                        return;
+                    }
 
-                attach_path(desired_npc.entity, &map_path, commands, PathKind::Once);
-            }
-            MapInstruction::Loop(ref character, ref map_path) => {
-                let found_npc = npcs
-                    .iter_mut()
-                    .find(|npc| npc.npc.get_name() == character.get_name());
+                    let mut desired_npc = found_npc.unwrap();
+                    let map_location = map_path.get_path()[0];
+                    place_npc(&mut desired_npc, &map_location, tile_measurements);
 
-                if found_npc.is_none() {
-                    instructions.push_front(instruction);
-                    director.add_batch(action_batch);
-                    return;
+                    attach_path(desired_npc.entity, &map_path, commands, PathKind::Once);
                 }
+                MapInstruction::Loop(ref character, ref map_path) => {
+                    let found_npc = npcs
+                        .iter_mut()
+                        .find(|npc| npc.npc.get_name() == character.get_name());
 
-                let desired_npc = found_npc.unwrap();
-                attach_path(desired_npc.entity, &map_path, commands, PathKind::Looping);
-            }
-            MapInstruction::Read(ref dialogue_name) => {
-                // TODO: Trigger the dialogue
-            }
+                    if found_npc.is_none() {
+                        let retry_instruction = Instruction::new_map_instruction(map_instruction);
+                        instructions.push_front(retry_instruction);
+                        director.add_batch(action_batch);
+                        return;
+                    }
+
+                    let desired_npc = found_npc.unwrap();
+                    attach_path(desired_npc.entity, &map_path, commands, PathKind::Looping);
+                }
+            },
         }
     }
 }

@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 
 use crate::{
-    narrative::acts::MapAction,
+    narrative::acts::Action,
     scenes::{image_cutscenes::ImageCutsceneLoader, map_cutscenes::MapCutsceneLoader},
 };
 
@@ -47,7 +47,7 @@ pub enum SceneType {
 #[derive(Debug, Clone, PartialEq)]
 pub enum SceneContents {
     ImageCutscene(PathBuf),
-    MapCutscene(PathBuf, Vec<MapAction>),
+    MapCutscene(PathBuf, Vec<Action>),
 }
 impl SceneContents {
     pub fn get_image_path(&self) -> &PathBuf {
@@ -66,7 +66,7 @@ impl SceneContents {
         panic!("get_map_path: This was called on a Scene that isn't an Map Cutscene.");
     }
 
-    pub fn get_map_actions(&self) -> &Vec<MapAction> {
+    pub fn get_map_actions(&self) -> &Vec<Action> {
         if let SceneContents::MapCutscene(_, actions) = self {
             return actions;
         }

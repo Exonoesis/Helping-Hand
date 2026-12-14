@@ -16,7 +16,7 @@ use helping_hand::AppState;
 use std::path::PathBuf;
 use std::time::Duration;
 
-fn get_all_instructions(scene_contents: &SceneContents) -> Vec<MapInstruction> {
+fn get_all_instructions(scene_contents: &SceneContents) -> Vec<Instruction> {
     let mut all_instructions = Vec::new();
 
     let map_actions = scene_contents.get_map_actions();
@@ -31,19 +31,21 @@ fn get_all_instructions(scene_contents: &SceneContents) -> Vec<MapInstruction> {
 }
 
 fn check_placement_data(
-    instructions: Vec<MapInstruction>,
+    instructions: Vec<Instruction>,
     expected_character_name: String,
     path_or_location_name: String,
 ) -> bool {
     for instruction in instructions {
         match instruction {
-            MapInstruction::Place(character, found_location)
-                if *character.get_name() == expected_character_name
-                    && *found_location.get_name() == path_or_location_name =>
-            {
-                return true
-            }
-            _ => {}
+            Instruction::Map(map_instruction) => match map_instruction {
+                MapInstruction::Place(character, found_location)
+                    if *character.get_name() == expected_character_name
+                        && *found_location.get_name() == path_or_location_name =>
+                {
+                    return true
+                }
+                _ => {}
+            },
         }
     }
 
@@ -51,19 +53,21 @@ fn check_placement_data(
 }
 
 fn check_line_path_data(
-    instructions: Vec<MapInstruction>,
+    instructions: Vec<Instruction>,
     expected_character_name: String,
     path_or_location_name: String,
 ) -> bool {
     for instruction in instructions {
         match instruction {
-            MapInstruction::Move(found_character, found_map_path)
-                if *found_character.get_name() == expected_character_name
-                    && *found_map_path.get_name() == path_or_location_name =>
-            {
-                return true
-            }
-            _ => {}
+            Instruction::Map(map_instruction) => match map_instruction {
+                MapInstruction::Move(found_character, found_map_path)
+                    if *found_character.get_name() == expected_character_name
+                        && *found_map_path.get_name() == path_or_location_name =>
+                {
+                    return true
+                }
+                _ => {}
+            },
         }
     }
 
@@ -71,45 +75,51 @@ fn check_line_path_data(
 }
 
 fn check_looping_path_data(
-    instructions: Vec<MapInstruction>,
+    instructions: Vec<Instruction>,
     expected_character_name: String,
     path_or_location_name: String,
 ) -> bool {
     for instruction in instructions {
         match instruction {
-            MapInstruction::Loop(found_character, found_map_path)
-                if *found_character.get_name() == expected_character_name
-                    && *found_map_path.get_name() == path_or_location_name =>
-            {
-                return true;
-            }
-            _ => {}
+            Instruction::Map(map_instruction) => match map_instruction {
+                MapInstruction::Loop(found_character, found_map_path)
+                    if *found_character.get_name() == expected_character_name
+                        && *found_map_path.get_name() == path_or_location_name =>
+                {
+                    return true;
+                }
+                _ => {}
+            },
         }
     }
 
     false
 }
 
-fn get_location_by_name(instructions: Vec<MapInstruction>, location_name: String) -> GridCords2D {
+fn get_location_by_name(instructions: Vec<Instruction>, location_name: String) -> GridCords2D {
     for instruction in instructions {
-        if let MapInstruction::Place(_, found_location) = instruction {
-            if found_location.get_name() == &location_name {
-                return found_location.get_cords().clone();
+        if let Instruction::Map(map_instruction) = instruction {
+            if let MapInstruction::Place(_, found_location) = map_instruction {
+                if found_location.get_name() == &location_name {
+                    return found_location.get_cords().clone();
+                }
             }
         }
     }
     panic!("Location {} not found", location_name)
 }
 
-fn get_path_by_name(instructions: Vec<MapInstruction>, path_name: String) -> Vec<GridCords2D> {
+fn get_path_by_name(instructions: Vec<Instruction>, path_name: String) -> Vec<GridCords2D> {
     for instruction in instructions {
-        if let MapInstruction::Move(_, found_path) = instruction {
-            if found_path.get_name() == &path_name {
-                return found_path.get_path().clone();
-            }
-        } else if let MapInstruction::Loop(_, found_path) = instruction {
-            if found_path.get_name() == &path_name {
-                return found_path.get_path().clone();
+        if let Instruction::Map(map_instruction) = instruction {
+            if let MapInstruction::Move(_, found_path) = map_instruction {
+                if found_path.get_name() == &path_name {
+                    return found_path.get_path().clone();
+                }
+            } else if let MapInstruction::Loop(_, found_path) = map_instruction {
+                if found_path.get_name() == &path_name {
+                    return found_path.get_path().clone();
+                }
             }
         }
     }

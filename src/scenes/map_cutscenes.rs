@@ -6,7 +6,7 @@ use tiled::ObjectShape;
 
 use crate::{
     map::{interactions::map_changing::load_tiled_map, is_object_layer, GridCords2D},
-    narrative::acts::{get_string_from_json_value, get_title_from_id, MapAction},
+    narrative::acts::{get_string_from_json_value, get_title_from_id, Action, Instruction},
     scenes::SceneContents,
 };
 
@@ -96,7 +96,7 @@ impl MapCutsceneLoader {
 
     /// This is called first and extracts all map actions from an Arcweave File
     /// without information from the map such as coordinates
-    fn get_map_actions_from_id(&self) -> Vec<MapAction> {
+    fn get_map_actions_from_id(&self) -> Vec<Action> {
         let content_value = self
             .act
             .get("elements")
@@ -144,8 +144,8 @@ impl MapCutsceneLoader {
 
     /// Takes a batch of map actions, each enclosed within brackets,
     /// and converts them into proper MapActions
-    fn parse_map_actions(&self, map_cutscene_contents: &str) -> Vec<MapAction> {
-        let mut collected_map_actions: Vec<MapAction> = Vec::new();
+    fn parse_map_actions(&self, map_cutscene_contents: &str) -> Vec<Action> {
+        let mut collected_map_actions: Vec<Action> = Vec::new();
 
         let trimmed_map_cutscene_contents = map_cutscene_contents.trim_matches(['[', ']']);
         let split_map_cutscene_contents: Vec<&str> =
@@ -153,7 +153,7 @@ impl MapCutsceneLoader {
 
         for batch in split_map_cutscene_contents {
             let cleaned_batch = batch.replace("[", "").replace("]", "");
-            let map_action = MapAction::new(self.parse_map_instructions(cleaned_batch.as_str()));
+            let map_action = Action::new(self.parse_map_instructions(cleaned_batch.as_str()));
             collected_map_actions.push(map_action);
         }
 
@@ -162,8 +162,8 @@ impl MapCutsceneLoader {
 
     /// Takes a batch of comma separated map instructions and
     /// converts them into their MapInstruction equivalent
-    fn parse_map_instructions(&self, map_instruction_batch: &str) -> VecDeque<MapInstruction> {
-        let mut parsed_map_instructions: VecDeque<MapInstruction> = VecDeque::new();
+    fn parse_map_instructions(&self, map_instruction_batch: &str) -> VecDeque<Instruction> {
+        let mut parsed_map_instructions: VecDeque<Instruction> = VecDeque::new();
 
         let split_map_instruction_batch: Vec<&str> = map_instruction_batch.split(',').collect();
 
@@ -175,24 +175,34 @@ impl MapCutsceneLoader {
 
             match instruction_action {
                 "@" => {
-                    parsed_map_instructions.push_back(MapInstruction::Place(
+                    let placement = MapInstruction::Place(
                         Character::new(split_map_instruction[0].to_string()),
                         MapLocation::new(split_map_instruction[2].to_string()),
-                    ));
+                    );
+                    let map_instruction = Instruction::new_map_instruction(placement);
+
+                    parsed_map_instructions.push_back(map_instruction);
                     continue;
                 }
                 ">" => {
-                    parsed_map_instructions.push_back(MapInstruction::Move(
+                    let movement = MapInstruction::Move(
                         Character::new(split_map_instruction[0].to_string()),
                         MapPath::new(split_map_instruction[2].to_string()),
-                    ));
+                    );
+                    let map_instruction = Instruction::new_map_instruction(movement);
+
+                    parsed_map_instructions.push_back(map_instruction);
                     continue;
                 }
                 "<->" => {
-                    parsed_map_instructions.push_back(MapInstruction::Loop(
+                    let looping = MapInstruction::Loop(
                         Character::new(split_map_instruction[0].to_string()),
                         MapPath::new(split_map_instruction[2].to_string()),
-                    ));
+                    );
+
+                    let map_instruction = Instruction::new_map_instruction(looping);
+
+                    parsed_map_instructions.push_back(map_instruction);
                     continue;
                 }
                 _ => {}
@@ -204,20 +214,12 @@ impl MapCutsceneLoader {
             match special_instruction {
                 "Wait" => {
                     let duration = self.str_to_duration(instruction_duration);
-                    parsed_map_instructions.push_back(MapInstruction::Wait(duration));
+                    let wait = MapInstruction::Wait(duration);
+
+                    let map_instruction = Instruction::new_map_instruction(wait);
+
+                    parsed_map_instructions.push_back(map_instruction);
                     continue;
-                }
-                "Read" => {
-                    // Current string: [0] is Read, [1] is Dialogue, [2] is Test
-
-                    // TODO: Rebild string
-
-                    // Make helper to rebuild string, look up dialogue by name, and return
-                    // all info as a DialogueLine, then extract it below
-
-                    // Get speaker name
-                    // Get text
-                    // Get character image
                 }
                 _ => panic!(
                     "parse_map_instructions: Unrecognized instruction found: {}",
@@ -242,10 +244,10 @@ impl MapCutsceneLoader {
     /// such as coordinates, returning a finalized collection of MapActions
     fn get_map_actions_from_map(
         &self,
-        incomplete_map_actions: Vec<MapAction>,
+        incomplete_map_actions: Vec<Action>,
         tiled_map: tiled::Map,
         scene_name: String,
-    ) -> Vec<MapAction> {
+    ) -> Vec<Action> {
         let tile_width = tiled_map.tile_width;
         let tile_height = tiled_map.tile_height;
         let mut complete_map_actions = Vec::new();
@@ -273,8 +275,9 @@ impl MapCutsceneLoader {
                 let mut new_instructions = VecDeque::new();
                 for instruction in action.get_instructions() {
                     match instruction {
-                        MapInstruction::Place(character, map_location) => {
-                            let placement_object = object_layer
+                        Instruction::Map(map_instruction) => match map_instruction {
+                            MapInstruction::Place(character, map_location) => {
+                                let placement_object = object_layer
                                 .objects()
                                 .find(|object| {
                                     object.user_type == "Placement"
@@ -285,21 +288,22 @@ impl MapCutsceneLoader {
                                     map_location.get_name(),
                                 ));
 
-                            let new_x = (placement_object.x as u32 / tile_width) as usize;
-                            let new_y = (placement_object.y as u32 / tile_height) as usize;
+                                let new_x = (placement_object.x as u32 / tile_width) as usize;
+                                let new_y = (placement_object.y as u32 / tile_height) as usize;
 
-                            let new_cords = GridCords2D::new(new_x, new_y);
+                                let new_cords = GridCords2D::new(new_x, new_y);
 
-                            let mut new_map_location = map_location.clone();
-                            new_map_location.set_cords(new_cords);
+                                let mut new_map_location = map_location.clone();
+                                new_map_location.set_cords(new_cords);
 
-                            new_instructions.push_back(MapInstruction::Place(
-                                character.clone(),
-                                new_map_location,
-                            ));
-                        }
-                        MapInstruction::Move(character, map_path) => {
-                            let move_path_object = object_layer
+                                let map_instruction =
+                                    MapInstruction::Place(character.clone(), new_map_location);
+                                let instruction = Instruction::new_map_instruction(map_instruction);
+
+                                new_instructions.push_back(instruction);
+                            }
+                            MapInstruction::Move(character, map_path) => {
+                                let move_path_object = object_layer
                                 .objects()
                                 .find(|object| {
                                     object.user_type == "Path" && object.name == *map_path.get_name()
@@ -309,25 +313,27 @@ impl MapCutsceneLoader {
                                     map_path.get_name(),
                                 ));
 
-                            if let ObjectShape::Polyline { points } = &move_path_object.shape {
-                                let new_map_path_vec = self.get_path_from_points(
-                                    move_path_object,
-                                    points,
-                                    tile_height,
-                                    tile_width,
-                                );
+                                if let ObjectShape::Polyline { points } = &move_path_object.shape {
+                                    let new_map_path_vec = self.get_path_from_points(
+                                        move_path_object,
+                                        points,
+                                        tile_height,
+                                        tile_width,
+                                    );
 
-                                let mut new_map_path = map_path.clone();
-                                new_map_path.set_path(new_map_path_vec);
+                                    let mut new_map_path = map_path.clone();
+                                    new_map_path.set_path(new_map_path_vec);
 
-                                new_instructions.push_back(MapInstruction::Move(
-                                    character.clone(),
-                                    new_map_path,
-                                ));
+                                    let map_instruction =
+                                        MapInstruction::Move(character.clone(), new_map_path);
+                                    let instruction =
+                                        Instruction::new_map_instruction(map_instruction);
+
+                                    new_instructions.push_back(instruction);
+                                }
                             }
-                        }
-                        MapInstruction::Loop(character, map_path) => {
-                            let loop_path_object = object_layer
+                            MapInstruction::Loop(character, map_path) => {
+                                let loop_path_object = object_layer
                                 .objects()
                                 .find(|object| {
                                     object.user_type == "Loop" && object.name == *map_path.get_name()
@@ -337,32 +343,38 @@ impl MapCutsceneLoader {
                                     map_path.get_name(),
                                 ));
 
-                            if let ObjectShape::Polygon { points } = &loop_path_object.shape {
-                                let new_map_path_vec = self.get_loop_from_points(
-                                    loop_path_object,
-                                    points,
-                                    tile_height,
-                                    tile_width,
-                                );
+                                if let ObjectShape::Polygon { points } = &loop_path_object.shape {
+                                    let new_map_path_vec = self.get_loop_from_points(
+                                        loop_path_object,
+                                        points,
+                                        tile_height,
+                                        tile_width,
+                                    );
 
-                                let mut new_map_path = map_path.clone();
-                                new_map_path.set_path(new_map_path_vec);
+                                    let mut new_map_path = map_path.clone();
+                                    new_map_path.set_path(new_map_path_vec);
 
-                                new_instructions.push_back(MapInstruction::Loop(
-                                    character.clone(),
-                                    new_map_path,
-                                ));
+                                    let map_instruction =
+                                        MapInstruction::Loop(character.clone(), new_map_path);
+                                    let instruction =
+                                        Instruction::new_map_instruction(map_instruction);
+
+                                    new_instructions.push_back(instruction);
+                                }
                             }
-                        }
-                        MapInstruction::Wait(duration) => {
-                            new_instructions.push_back(MapInstruction::Wait(*duration));
-                        }
-                        MapInstruction::Read(content) => {
-                            new_instructions.push_back(MapInstruction::Read(content.clone()));
-                        }
+                            MapInstruction::Wait(duration) => {
+                                let map_instruction = MapInstruction::Wait(*duration);
+                                let instruction = Instruction::new_map_instruction(map_instruction);
+
+                                new_instructions.push_back(instruction);
+                            }
+                        },
+                        /*_ => {
+                            new_instructions.push_back(instruction.clone());
+                        }*/
                     }
                 }
-                complete_map_actions.push(MapAction::new(new_instructions));
+                complete_map_actions.push(Action::new(new_instructions));
             }
         }
         complete_map_actions
@@ -491,7 +503,6 @@ pub enum MapInstruction {
     Place(Character, MapLocation),
     Move(Character, MapPath),
     Loop(Character, MapPath),
-    Read(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -30,20 +30,30 @@ impl SceneNode {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct MapAction {
-    map_instructions: VecDeque<MapInstruction>,
+pub enum Instruction {
+    Map(MapInstruction),
 }
-impl MapAction {
-    pub fn new(map_instructions: VecDeque<MapInstruction>) -> Self {
-        Self { map_instructions }
+impl Instruction {
+    pub fn new_map_instruction(map_instruction: MapInstruction) -> Self {
+        Self::Map(map_instruction)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Action {
+    instructions: VecDeque<Instruction>,
+}
+impl Action {
+    pub fn new(instructions: VecDeque<Instruction>) -> Self {
+        Self { instructions }
     }
 
-    pub fn get_instructions_mut(&mut self) -> &mut VecDeque<MapInstruction> {
-        &mut self.map_instructions
+    pub fn get_instructions_mut(&mut self) -> &mut VecDeque<Instruction> {
+        &mut self.instructions
     }
 
-    pub fn get_instructions(&self) -> &VecDeque<MapInstruction> {
-        &self.map_instructions
+    pub fn get_instructions(&self) -> &VecDeque<Instruction> {
+        &self.instructions
     }
 }
 

@@ -1,7 +1,7 @@
 use crate::map::interactions::map_changing::ChangeLevel;
 use crate::map::npc::NPC;
 use crate::map::player::Player;
-use crate::narrative::acts::{Act, MapAction};
+use crate::narrative::acts::{Act, Action};
 use crate::plugins::acts::{FadeDuration, MapsFolderPath};
 use crate::scenes::{SceneContents, SceneType};
 use crate::ui::menus::ImageNodeBundle;
@@ -385,12 +385,12 @@ pub fn render_image_cutscene(
 
 #[derive(Component)]
 pub struct MapCutsceneDirector {
-    batches: VecDeque<MapAction>,
+    batches: VecDeque<Action>,
     wait_timer: Option<Timer>,
 }
 
 impl MapCutsceneDirector {
-    pub fn new(batches: VecDeque<MapAction>) -> Self {
+    pub fn new(batches: VecDeque<Action>) -> Self {
         Self {
             batches,
             wait_timer: None,
@@ -401,13 +401,13 @@ impl MapCutsceneDirector {
         !self.batches.is_empty()
     }
 
-    pub fn get_next_batch(&mut self) -> MapAction {
+    pub fn get_next_batch(&mut self) -> Action {
         self.batches
             .pop_front()
             .expect("MapCutsceneDirector has no next batch.")
     }
 
-    pub fn add_batch(&mut self, batch: MapAction) {
+    pub fn add_batch(&mut self, batch: Action) {
         self.batches.push_front(batch);
     }
 
