@@ -1,22 +1,22 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use tiled::{Loader, Map};
 
-use crate::map::{
-    movement::{
-        collision::{create_collision_collection_from, CollisionCollection},
-        grid_based_movement::MovementDirection,
+use crate::{
+    adapters::tiled::{get_interactives_from, load_tiled_map, Tilemap},
+    map::{
+        movement::{
+            collision::{create_collision_collection_from, CollisionCollection},
+            grid_based_movement::MovementDirection,
+        },
+        npc::NPC,
+        player::*,
+        render::{get_sprite_bundle, EnvironmentalTile, NPCTile, PlayerTile},
+        GridCords3D, GridDimensions, PxCords, PxDimensions, Tile,
     },
-    npc::NPC,
-    player::*,
-    render::{get_sprite_bundle, EnvironmentalTile, NPCTile, PlayerTile},
-    GridCords3D, GridDimensions, PxCords, PxDimensions, Tile, Tilemap,
 };
 
-use super::interactives::{
-    flip_interactives_on_y_axis, get_interactives_from, InteractiveCollection,
-};
+use super::interactives::{flip_interactives_on_y_axis, InteractiveCollection};
 
 #[derive(Message)]
 pub struct LoadLevel {
@@ -251,12 +251,6 @@ pub fn change_to_new_level(
     let load_level_request = LoadLevel::from(change_level_request);
 
     load_level_broadcaster.write(load_level_request);
-}
-
-/// Returns a loaded Tiled map.
-pub fn load_tiled_map(map_location: PathBuf) -> Map {
-    let mut loader = Loader::new();
-    loader.load_tmx_map(map_location).unwrap()
 }
 
 /// Centers the camera on a given map.

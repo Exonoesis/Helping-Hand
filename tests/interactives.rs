@@ -1,5 +1,8 @@
 use cucumber::{given, then, when, World};
-use helping_hand::map::{interactions::interactives::*, *};
+use helping_hand::{
+    adapters::tiled::get_interactives_from,
+    map::{interactions::interactives::*, *},
+};
 use std::fmt::Debug;
 use std::path::PathBuf;
 use tiled::{Loader, Map};

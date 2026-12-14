@@ -2,11 +2,14 @@ use std::{collections::VecDeque, path::PathBuf, time::Duration};
 
 use regex::Regex;
 use serde_json::Value;
-use tiled::ObjectShape;
 
 use crate::{
-    map::{interactions::map_changing::load_tiled_map, is_object_layer, GridCords2D},
-    narrative::acts::{get_string_from_json_value, get_title_from_id, Action, Instruction},
+    adapters::{
+        arcweave::{get_string_from_json_value, get_title_from_id},
+        tiled::{get_map_actions_from_map, load_tiled_map},
+    },
+    map::GridCords2D,
+    narrative::acts::{Action, Instruction},
     scenes::SceneContents,
 };
 
@@ -33,7 +36,7 @@ impl MapCutsceneLoader {
         let scene_name = get_title_from_id(&self.act, &self.scene_id);
 
         let finalized_map_actions =
-            self.get_map_actions_from_map(incomplete_map_actions, tiled_map, scene_name);
+            get_map_actions_from_map(incomplete_map_actions, tiled_map, scene_name);
 
         SceneContents::MapCutscene(map_path, finalized_map_actions)
     }
@@ -238,262 +241,6 @@ impl MapCutsceneLoader {
         let duration = Duration::from_secs(trimmed_duration_str);
 
         duration
-    }
-
-    /// This is called second and extracts all map information from a Tiled Map
-    /// such as coordinates, returning a finalized collection of MapActions
-    fn get_map_actions_from_map(
-        &self,
-        incomplete_map_actions: Vec<Action>,
-        tiled_map: tiled::Map,
-        scene_name: String,
-    ) -> Vec<Action> {
-        let tile_width = tiled_map.tile_width;
-        let tile_height = tiled_map.tile_height;
-        let mut complete_map_actions = Vec::new();
-
-        for z in 0..tiled_map.layers().len() {
-            let is_object_layer = is_object_layer(&tiled_map, z);
-            if !is_object_layer {
-                continue;
-            }
-
-            let layer = tiled_map
-                .get_layer(z)
-                .expect("get_map_actions_from_map: Failed to unwrap layer.");
-            if layer.name != scene_name {
-                continue;
-            }
-
-            let object_layer = layer
-                .as_object_layer()
-                .expect("get_map_actions_from_map: Failed to unwrap layer as object layer.");
-
-            let actions_list = incomplete_map_actions.clone();
-
-            for action in actions_list {
-                let mut new_instructions = VecDeque::new();
-                for instruction in action.get_instructions() {
-                    match instruction {
-                        Instruction::Map(map_instruction) => match map_instruction {
-                            MapInstruction::Place(character, map_location) => {
-                                let placement_object = object_layer
-                                .objects()
-                                .find(|object| {
-                                    object.user_type == "Placement"
-                                        && object.name == *map_location.get_name()
-                                })
-                                .expect(&format!(
-                                    "get_map_actions_from_map: No placement object with name {} found",
-                                    map_location.get_name(),
-                                ));
-
-                                let new_x = (placement_object.x as u32 / tile_width) as usize;
-                                let new_y = (placement_object.y as u32 / tile_height) as usize;
-
-                                let new_cords = GridCords2D::new(new_x, new_y);
-
-                                let mut new_map_location = map_location.clone();
-                                new_map_location.set_cords(new_cords);
-
-                                let map_instruction =
-                                    MapInstruction::Place(character.clone(), new_map_location);
-                                let instruction = Instruction::new_map_instruction(map_instruction);
-
-                                new_instructions.push_back(instruction);
-                            }
-                            MapInstruction::Move(character, map_path) => {
-                                let move_path_object = object_layer
-                                .objects()
-                                .find(|object| {
-                                    object.user_type == "Path" && object.name == *map_path.get_name()
-                                })
-                                .expect(&format!(
-                                    "get_map_actions_from_map: No placement object with name {} found",
-                                    map_path.get_name(),
-                                ));
-
-                                if let ObjectShape::Polyline { points } = &move_path_object.shape {
-                                    let new_map_path_vec = self.get_path_from_points(
-                                        move_path_object,
-                                        points,
-                                        tile_height,
-                                        tile_width,
-                                    );
-
-                                    let mut new_map_path = map_path.clone();
-                                    new_map_path.set_path(new_map_path_vec);
-
-                                    let map_instruction =
-                                        MapInstruction::Move(character.clone(), new_map_path);
-                                    let instruction =
-                                        Instruction::new_map_instruction(map_instruction);
-
-                                    new_instructions.push_back(instruction);
-                                }
-                            }
-                            MapInstruction::Loop(character, map_path) => {
-                                let loop_path_object = object_layer
-                                .objects()
-                                .find(|object| {
-                                    object.user_type == "Loop" && object.name == *map_path.get_name()
-                                })
-                                .expect(&format!(
-                                    "get_map_actions_from_map: No looping object with name {} found",
-                                    map_path.get_name(),
-                                ));
-
-                                if let ObjectShape::Polygon { points } = &loop_path_object.shape {
-                                    let new_map_path_vec = self.get_loop_from_points(
-                                        loop_path_object,
-                                        points,
-                                        tile_height,
-                                        tile_width,
-                                    );
-
-                                    let mut new_map_path = map_path.clone();
-                                    new_map_path.set_path(new_map_path_vec);
-
-                                    let map_instruction =
-                                        MapInstruction::Loop(character.clone(), new_map_path);
-                                    let instruction =
-                                        Instruction::new_map_instruction(map_instruction);
-
-                                    new_instructions.push_back(instruction);
-                                }
-                            }
-                            MapInstruction::Wait(duration) => {
-                                let map_instruction = MapInstruction::Wait(*duration);
-                                let instruction = Instruction::new_map_instruction(map_instruction);
-
-                                new_instructions.push_back(instruction);
-                            }
-                        },
-                        /*_ => {
-                            new_instructions.push_back(instruction.clone());
-                        }*/
-                    }
-                }
-                complete_map_actions.push(Action::new(new_instructions));
-            }
-        }
-        complete_map_actions
-    }
-
-    fn get_path_from_points(
-        &self,
-        move_path_object: tiled::Object<'_>,
-        points: &[(f32, f32)],
-        tile_height: u32,
-        tile_width: u32,
-    ) -> Vec<GridCords2D> {
-        let tile_width_float = tile_width as f32;
-        let tile_height_float = tile_height as f32;
-
-        let mut final_path = self.calculate_point_path(
-            points,
-            move_path_object,
-            tile_width_float,
-            tile_height_float,
-        );
-
-        // The final point is added to finish the path
-        let last_point_x = (move_path_object.x + points[points.len() - 1].0) / tile_width_float;
-        let last_point_y = (move_path_object.y + points[points.len() - 1].1) / tile_height_float;
-        let last_point = GridCords2D::new(last_point_x as usize, last_point_y as usize);
-        final_path.push(last_point);
-
-        final_path
-    }
-
-    fn get_loop_from_points(
-        &self,
-        loop_path_object: tiled::Object<'_>,
-        points: &[(f32, f32)],
-        tile_height: u32,
-        tile_width: u32,
-    ) -> Vec<GridCords2D> {
-        let tile_width_float = tile_width as f32;
-        let tile_height_float = tile_height as f32;
-
-        // A looping path is defined by ending where it began, so we append
-        // the first point to the end to close the loop
-        let mut new_points = points.to_vec();
-        new_points.push(points[0]);
-        let new_points_slice = &new_points[..];
-
-        let final_path = self.calculate_point_path(
-            new_points_slice,
-            loop_path_object,
-            tile_width_float,
-            tile_height_float,
-        );
-
-        final_path
-    }
-
-    fn calculate_point_path(
-        &self,
-        points: &[(f32, f32)],
-        move_path_object: tiled::Object<'_>,
-        tile_width: f32,
-        tile_height: f32,
-    ) -> Vec<GridCords2D> {
-        let origin_x = move_path_object.x;
-        let origin_y = move_path_object.y;
-        let mut final_path = Vec::new();
-
-        let line_segments = points.len() - 1;
-        for i in 0..line_segments {
-            let from_point_x = (origin_x + points[i].0) / tile_width;
-            let from_point_y = (origin_y + points[i].1) / tile_height;
-            let from_point = GridCords2D::new(from_point_x as usize, from_point_y as usize);
-
-            let to_point_x = (origin_x + points[i + 1].0) / tile_width;
-            let to_point_y = (origin_y + points[i + 1].1) / tile_height;
-            let to_point = GridCords2D::new(to_point_x as usize, to_point_y as usize);
-
-            let x_diff = to_point.get_x() as isize - from_point.get_x() as isize;
-            let y_diff = to_point.get_y() as isize - from_point.get_y() as isize;
-
-            let absolute_x_diff = x_diff.abs();
-            let absolute_y_diff = y_diff.abs();
-
-            if absolute_x_diff > 0 {
-                if x_diff > 0 {
-                    // pos x movement
-                    for i in 0..absolute_x_diff {
-                        let tile =
-                            GridCords2D::new(from_point.get_x() + i as usize, from_point.get_y());
-                        final_path.push(tile);
-                    }
-                } else if x_diff < 0 {
-                    // neg x movement
-                    for i in 0..absolute_x_diff {
-                        let tile =
-                            GridCords2D::new(from_point.get_x() - i as usize, from_point.get_y());
-                        final_path.push(tile);
-                    }
-                }
-            } else if absolute_y_diff > 0 {
-                if y_diff > 0 {
-                    // pos y movement
-                    for i in 0..absolute_y_diff {
-                        let tile =
-                            GridCords2D::new(from_point.get_x(), from_point.get_y() + i as usize);
-                        final_path.push(tile);
-                    }
-                } else if y_diff < 0 {
-                    // neg y movement
-                    for i in 0..absolute_y_diff {
-                        let tile =
-                            GridCords2D::new(from_point.get_x(), from_point.get_y() - i as usize);
-                        final_path.push(tile);
-                    }
-                }
-            }
-        }
-        final_path
     }
 }
 

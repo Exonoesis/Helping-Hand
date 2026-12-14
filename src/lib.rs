@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+pub mod adapters;
 pub mod audio;
 pub mod map;
 pub mod narrative;

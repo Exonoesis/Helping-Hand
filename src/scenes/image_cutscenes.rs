@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-use crate::{narrative::acts::get_string_from_json_value, scenes::SceneContents};
+use crate::{adapters::arcweave::get_string_from_json_value, scenes::SceneContents};
 
 pub struct ImageCutsceneLoader {
     act: Value,

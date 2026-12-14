@@ -1,5 +1,6 @@
 use cucumber::{given, then, when, World};
-use helping_hand::narrative::acts::{parse_dialogue, Dialogue};
+use helping_hand::narrative::dialogue::{parse_dialogue, Dialogue};
+
 use std::path::PathBuf;
 
 #[derive(Debug, World)]

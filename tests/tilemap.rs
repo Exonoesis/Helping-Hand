@@ -5,7 +5,8 @@ use std::fmt::Debug;
 use bevy::prelude::*;
 
 use cucumber::{given, then, when, World};
-use helping_hand::map::interactions::map_changing::load_tiled_map;
+
+use helping_hand::adapters::tiled::{load_tiled_map, Tilemap};
 use helping_hand::map::render::*;
 use helping_hand::map::*;
 

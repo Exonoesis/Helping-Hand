@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use bevy::prelude::*;
 
-use crate::map::{GridCords3D, Tilemap};
+use crate::{adapters::tiled::Tilemap, map::GridCords3D};
 
 #[derive(Component, Debug, Default)]
 pub struct CollisionCollection {

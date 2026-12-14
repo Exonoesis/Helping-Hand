@@ -1,11 +1,8 @@
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use bevy::prelude::*;
-use tiled::{Map, ObjectShape, PropertyValue};
 
-use crate::map::{
-    flip_y_axis, is_object_layer, player::PlayerInteraction, GridDimensions, PxCords, PxDimensions,
-};
+use crate::map::{flip_y_axis, player::PlayerInteraction, GridDimensions, PxCords, PxDimensions};
 
 #[derive(Component, Debug, Clone, Default)]
 pub struct InteractiveCollection {
@@ -155,58 +152,6 @@ impl InteractiveType {
         match self {
             InteractiveType::Transition(value) => value.clone(),
         }
-    }
-}
-
-pub fn get_interactives_from(tiled_map: &Map) -> Vec<InteractiveMarker> {
-    let mut interactive_markers = Vec::new();
-
-    for z in 0..tiled_map.layers().len() {
-        let is_object_layer = is_object_layer(&tiled_map, z);
-        if !is_object_layer {
-            continue;
-        }
-
-        let layer = tiled_map.get_layer(z).unwrap();
-        if layer.name != "Interaction" {
-            continue;
-        }
-
-        let object_layer = tiled_map.get_layer(z).unwrap().as_object_layer().unwrap();
-
-        for object in object_layer.objects() {
-            if object.user_type == "Transition" {
-                let position = PxCords::new(object.x as usize, object.y as usize, z);
-
-                // Get properties and create interactive type from it
-                let properties = &object.properties;
-                let interactive_type = create_interactive_type(properties);
-
-                // Get shape, check it's a Rect, get width and height
-                if let ObjectShape::Rect { width, height } = object.shape {
-                    let object_width = width as u32;
-                    let object_height = height as u32;
-
-                    let dimensions = PxDimensions::new(object_width, object_height);
-
-                    let interactive_marker =
-                        InteractiveMarker::new(position, dimensions, interactive_type);
-                    interactive_markers.push(interactive_marker);
-                }
-            }
-        }
-    }
-
-    interactive_markers
-}
-
-pub fn create_interactive_type(properties: &HashMap<String, PropertyValue>) -> InteractiveType {
-    let property_value = properties.get("Destination");
-    // We assume that there is only one destination property on a marker
-    if let Some(PropertyValue::StringValue(property_string)) = property_value {
-        InteractiveType::Transition(PathBuf::from(property_string))
-    } else {
-        panic!("create_interactive_type: Marker Type is invalid")
     }
 }
 
