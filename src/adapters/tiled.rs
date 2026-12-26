@@ -556,9 +556,9 @@ pub fn get_map_actions_from_map(
                             new_instructions.push_back(instruction);
                         }
                     },
-                    /*_ => {
+                    _ => {
                         new_instructions.push_back(instruction.clone());
-                    }*/
+                    }
                 }
             }
             complete_map_actions.push(Action::new(new_instructions));

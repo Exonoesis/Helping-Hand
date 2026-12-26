@@ -6,11 +6,11 @@ use serde_json::Value;
 use crate::adapters::arcweave::load_json_file;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Dialogue {
+pub struct Lines {
     pub lines: Vec<Line>,
 }
 
-impl Dialogue {
+impl Lines {
     pub fn new(lines: Vec<Line>) -> Self {
         Self { lines }
     }
@@ -44,7 +44,7 @@ impl Line {
     }
 }
 
-pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Dialogue> {
+pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Lines> {
     let loaded_json = load_json_file(json_file);
 
     let Some(dialogue_raw) = get_raw_dialogue(&loaded_json, dialogue_name) else {
@@ -58,7 +58,7 @@ pub fn parse_dialogue(json_file: PathBuf, dialogue_name: String) -> Option<Dialo
         lines.push(parse_dialogue_line(&line, &loaded_json)?);
     }
 
-    Some(Dialogue::new(lines))
+    Some(Lines::new(lines))
 }
 
 fn get_raw_dialogue(json: &Value, dialogue_name: String) -> Option<&str> {

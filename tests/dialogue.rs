@@ -1,5 +1,5 @@
 use cucumber::{given, then, when, World};
-use helping_hand::narrative::dialogue::{parse_dialogue, Dialogue};
+use helping_hand::narrative::dialogue::{parse_dialogue, Lines};
 
 use std::path::PathBuf;
 
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 #[world(init = Self::new)]
 struct GameWorld {
     pub arcweave_file: PathBuf,
-    pub loaded_dialogue: Option<Dialogue>,
+    pub loaded_dialogue: Option<Lines>,
 }
 
 impl GameWorld {

@@ -899,6 +899,9 @@ fn apply_instructions(
                     attach_path(desired_npc.entity, &map_path, commands, PathKind::Looping);
                 }
             },
+            Instruction::Dialogue(dialogue_lines) => {
+                // Call Dialogue Manager
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
 use crate::adapters::arcweave::*;
+use crate::narrative::dialogue::Lines;
 use crate::scenes::map_cutscenes::MapInstruction;
 use crate::scenes::{Scene, SceneContents, SceneType};
 
@@ -31,6 +32,7 @@ impl SceneNode {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Instruction {
     Map(MapInstruction),
+    Dialogue(Lines),
 }
 impl Instruction {
     pub fn new_map_instruction(map_instruction: MapInstruction) -> Self {

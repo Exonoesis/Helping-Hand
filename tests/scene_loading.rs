@@ -46,6 +46,7 @@ fn check_placement_data(
                 }
                 _ => {}
             },
+            _ => {}
         }
     }
 
@@ -68,6 +69,7 @@ fn check_line_path_data(
                 }
                 _ => {}
             },
+            _ => {}
         }
     }
 
@@ -90,6 +92,7 @@ fn check_looping_path_data(
                 }
                 _ => {}
             },
+            _ => {}
         }
     }
 
